@@ -358,6 +358,13 @@ def images():
     p.table(650, 90, 220, "소장도서 / book_copy", [("PK", "copy_id", "", 0), ("FK", "book_id", "", 1)], ORANGE); p.table(960, 90, 200, "책 / book", [("PK", "book_id", "", 0), ("", "title", "", 0), ("", "author", "", 0), ("UQ", "isbn", "", 0)], GREEN)
     p.rel([(250, 150), (340, 150)], "1", "0N", DASH); p.rel([(650, 150), (560, 150)], "1", "0N", DASH); p.rel([(960, 150), (870, 150)], "1", "0N", DASH); p.text(40, 330, "모두 비식별 관계다. 대출은 대출번호만으로, 소장도서는 소장번호만으로 구별할 수 있다.", 16, SUB); p.save()
 
+    p = Pic("36-order-item-answer", 1200, 520, "6-5 풀이: 주문상품을 추가한 ERD")
+    p.table(60, 90, 300, "회원 / member", [("PK", "member_id", "BIGINT", 0), ("", "email", "VARCHAR(100)", 0), ("", "name", "VARCHAR(50)", 0)], BLUE); p.table(60, 300, 300, "주문 / orders", [("PK", "order_id", "BIGINT", 0), ("", "ordered_at", "DATETIME", 0), ("FK", "member_id", "BIGINT", 0)], PURPLE)
+    p.table(740, 90, 320, "상품 / product", [("PK", "product_id", "BIGINT", 0), ("", "name", "VARCHAR(200)", 0)], GREEN); p.table(740, 300, 320, "주문상품 / order_item", [("PK·FK", "order_id", "BIGINT", 1), ("PK·FK", "product_id", "BIGINT", 1), ("", "quantity", "INT", 0)], ORANGE)
+    p.rel([(210, 208), (210, 300)], "1", "0N", DASH); p.rel([(360, 350), (740, 350)], "1", "1N"); p.rel([(900, 181), (900, 300)], "1", "0N")
+    p.text(230, 262, "2번, 비식별 (6-4)", 15, SUB); p.mid(550, 335, "4번, 식별", 15, RED, True); p.text(920, 250, "2번, 식별", 15, RED, True)
+    p.text(60, 455, "노란 줄의 order_id와 product_id는 직접 쓰지 않았다. 식별 관계를 그리면 열쇠와 함께 저절로 생긴다.\nERDCloud에서는 식별 관계가 파란 실선으로 보인다.", 16, SUB); p.save()
+
 def ddl():
     def make(full):
         o = ["-- 쇼핑몰 스키마 (MySQL 8.0.16 이상)" if full else "-- ERDCloud [가져오기] 용 DDL: CHECK와 추가 인덱스를 뺀 간단한 버전", "-- tools/build.py 가 생성한 파일", ""]

@@ -41,5 +41,5 @@ Python 3와 Chrome 또는 Edge가 필요합니다.
 - **글을 고칠 때:** `docs/교안.md`를 고친 뒤 `python tools/make_pdf.py`를 실행합니다.
 - **강사명과 저장소 주소:** `tools/make_pdf.py` 맨 위의 `AUTHOR`, `REPO`에 적습니다.
 - **컬럼을 고칠 때:** `tools/model.py`를 고친 뒤 `python tools/build.py`를 실행하면 ERD 그림, DDL, 테이블 정의서가 갱신됩니다. 교안 본문의 표와 샘플 데이터는 직접 고칩니다.
-- **ERDCloud 캡처(`images/25`~`30`):** 실제 화면을 찍은 것이라 스크립트로 다시 만들지 않습니다. 화면이 바뀌면 새로 찍어 같은 이름으로 바꿉니다.
+- **ERDCloud 캡처(`images/25`~`30`, `35`):** 실제 화면을 찍은 것이라 스크립트로 다시 만들지 않습니다. 화면이 바뀌면 새로 찍어 같은 이름으로 바꿉니다.
 - **테이블을 추가할 때:** `tools/build.py`의 `erd` 함수에 위치와 관계선을, `ddl` 함수에 생성 순서를 넣습니다.
