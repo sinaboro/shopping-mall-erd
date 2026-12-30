@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5장. 물리 설계 - 타입, 제약조건, 인덱스 - 쇼핑몰로 배우는 DB 설계</title>
+<meta name="description" content="쇼핑몰 하나를 요구사항 분석부터 ERD, 물리 설계, 테이블 생성까지 따라가며 설계하는 입문 교안입니다. 데이터베이스 설계를 처음 배우는 학생이 혼자서도 실습할 수 있습니다.">
+<meta property="og:title" content="5장. 물리 설계 - 타입, 제약조건, 인덱스 - 쇼핑몰로 배우는 DB 설계"><meta property="og:description" content="쇼핑몰 하나를 요구사항 분석부터 ERD, 물리 설계, 테이블 생성까지 따라가며 설계하는 입문 교안입니다. 데이터베이스 설계를 처음 배우는 학생이 혼자서도 실습할 수 있습니다.">
+<meta property="og:image" content="https://sinaboro.github.io/shopping-mall-erd/images/16-physical-erd.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%23d9661a%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2716%27%20font-size%3D%2710%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%3EDB%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#d9661a;--acc2:#1f6096;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#d9661a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}p.where b.cmd{color:#374151}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+
+aside{margin:16px 0;padding:10px 16px;border-left:5px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 11%,var(--card))}
+aside p{margin:0}aside span{color:var(--c);font-weight:700;margin-right:4px}
+.key{--c:#d97f00}.tip{--c:#1e78c8}.warn{--c:#d9363e}.note{--c:#7a8691}.qa{--c:#2e8b57}
+.ex{background:var(--acc2);color:#fff;font-weight:700;font-size:15px;padding:6px 12px;border-radius:8px 8px 0 0;margin:20px 0 0}
+.ex+pre{margin-top:0;border-radius:0 0 8px 8px}
+.pre-tree,.pre-md{white-space:pre-wrap}
+.doc-ex{border:1px solid var(--line);border-left:4px solid var(--acc2);border-radius:0 0 8px 8px;background:var(--card);padding:6px 18px 12px;margin:0 0 22px}
+.doc-ex h3{margin-top:16px}article h4{font-size:16px;color:var(--sub);margin:18px 0 6px}
+td.lb{background:var(--code);font-weight:700}tr.blank td{height:40px}
+.draw{display:grid;place-items:center;height:180px;margin:14px 0;border:2px dashed var(--line);border-radius:8px;color:var(--sub);font-size:14px}
+.draw::after{content:"종이나 그림 도구에 그려 보세요"}
+li.chk{list-style:none;margin-left:-20px}figure svg{background:#fff;border:1px solid var(--line);border-radius:8px;height:auto}
+article h2[id],article h3[id]{scroll-margin-top:70px}.book{margin-top:28px}
+.toc .noimg{display:grid;place-items:center;color:var(--sub);font-size:14px;font-weight:700}
+.side b{display:block;padding:0 10px 6px;color:var(--sub);font-size:13px}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>쇼핑몰</b> DB 설계</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../%EC%87%BC%ED%95%91%EB%AA%B0_DB%EC%84%A4%EA%B3%84_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/shopping-mall-erd" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 과정 안내와 실습 준비</a><a href="ch01.html">1장 요구사항 분석</a><a href="ch02.html">2장 ERD 읽는 법</a><a href="ch03.html">3장 개념 설계 - 엔터티와 관계 찾기</a><a href="ch04.html">4장 논리 설계 - 키, M:N, 정규화</a><a href="ch05.html" class=on>5장 물리 설계 - 타입, 제약조건, 인덱스</a><a href="ch06.html">6장 ERDCloud로 ERD 그리기</a><a href="ch07.html">7장 테이블 생성과 검증</a><a href="ch08.html">8장 종합 실습 - 쇼핑몰 확장하기</a><a href="appA.html">부록 A 오류 해결</a><a href="appB.html">부록 B 용어 풀이</a><a href="appC.html">부록 C 확인 문제와 실습 풀이</a><a href="appD.html">부록 D 테이블 정의서</a><a href="appE.html">부록 E 전체 SQL</a><div class="pdf"><a href="../%EC%87%BC%ED%95%91%EB%AA%B0_DB%EC%84%A4%EA%B3%84_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 과정 안내와 실습 준비</option><option value="ch01.html">1장 요구사항 분석</option><option value="ch02.html">2장 ERD 읽는 법</option><option value="ch03.html">3장 개념 설계 - 엔터티와 관계 찾기</option><option value="ch04.html">4장 논리 설계 - 키, M:N, 정규화</option><option value="ch05.html" selected>5장 물리 설계 - 타입, 제약조건, 인덱스</option><option value="ch06.html">6장 ERDCloud로 ERD 그리기</option><option value="ch07.html">7장 테이블 생성과 검증</option><option value="ch08.html">8장 종합 실습 - 쇼핑몰 확장하기</option><option value="appA.html">부록 A 오류 해결</option><option value="appB.html">부록 B 용어 풀이</option><option value="appC.html">부록 C 확인 문제와 실습 풀이</option><option value="appD.html">부록 D 테이블 정의서</option><option value="appE.html">부록 E 전체 SQL</option></select>
+<h1>5장. 물리 설계 - 타입, 제약조건, 인덱스</h1>
+<h2 id="s1">학습 목표</h2>
+<ul>
+<li>속성에 알맞은 데이터 타입을 고를 수 있습니다.</li>
+<li>요구사항을 제약조건으로 바꿀 수 있습니다.</li>
+<li>반정규화와 인덱스를 언제 쓰는지 설명할 수 있습니다.</li>
+</ul>
+<h2 id="s2">5-1. 논리 모델을 물리 모델로</h2>
+<p class="keep">물리 설계에서는 논리 ERD를 <b>실제 DBMS에서 실행할 수 있는 형태</b>로 구체화합니다. DBMS는 MySQL처럼 데이터베이스를 관리하는 프로그램입니다. 여기서는 MySQL 8을 기준으로 합니다.</p>
+<figure><a href="../images/14-logical-to-physical.png" target="_blank"><img src="../images/14-logical-to-physical.png" alt="논리 모델을 물리 모델로 바꾸기" loading="lazy"></a><figcaption>논리 모델을 물리 모델로 바꾸기</figcaption></figure>
+<h2 id="s3">5-2. 이름 규칙</h2>
+<div class="tbl"><table><thead><tr><th style="text-align:left">규칙</th><th style="text-align:left">예</th></tr></thead><tbody><tr><td style="text-align:left">영문 소문자와 밑줄을 쓴다</td><td style="text-align:left"><code>order_item</code></td></tr><tr><td style="text-align:left">PK는 <code>테이블명_id</code>로 짓는다</td><td style="text-align:left"><code>member_id</code></td></tr><tr><td style="text-align:left">일시는 <code>_at</code>으로 끝낸다</td><td style="text-align:left"><code>created_at</code>, <code>paid_at</code></td></tr><tr><td style="text-align:left">여부는 <code>is_</code>로 시작한다</td><td style="text-align:left"><code>is_default</code></td></tr><tr><td style="text-align:left">예약어를 피한다</td><td style="text-align:left"><code>order</code>는 예약어이므로 <code>orders</code></td></tr></tbody></table></div>
+<h2 id="s4">5-3. 데이터 타입 고르기</h2>
+<p class="keep">자주 쓰는 타입은 몇 개뿐입니다. 괄호 안의 숫자는 <b>글자 수</b>입니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">타입</th><th style="text-align:left">담는 것</th><th style="text-align:left">예</th></tr></thead><tbody><tr><td style="text-align:left"><code>INT</code>, <code>BIGINT</code></td><td style="text-align:left">정수. <code>BIGINT</code>가 훨씬 큰 수까지 담는다</td><td style="text-align:left">19000</td></tr><tr><td style="text-align:left"><code>VARCHAR(50)</code></td><td style="text-align:left">길이가 제각각인 글자. 50자까지</td><td style="text-align:left">김하나</td></tr><tr><td style="text-align:left"><code>CHAR(5)</code></td><td style="text-align:left">길이가 항상 같은 글자. 5자</td><td style="text-align:left">00001</td></tr><tr><td style="text-align:left"><code>TEXT</code></td><td style="text-align:left">긴 글</td><td style="text-align:left">상품 설명</td></tr><tr><td style="text-align:left"><code>DATE</code>, <code>DATETIME</code></td><td style="text-align:left">날짜, 날짜와 시각</td><td style="text-align:left">2026-03-01 10:00:00</td></tr></tbody></table></div>
+<p class="keep">이제 쇼핑몰에 맞게 고릅니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">데이터</th><th style="text-align:left">선택</th><th style="text-align:left">이유</th></tr></thead><tbody><tr><td style="text-align:left">회원번호, 주문번호</td><td style="text-align:left"><code>BIGINT</code></td><td style="text-align:left">데이터가 많이 쌓여도 번호가 모자라지 않는다</td></tr><tr><td style="text-align:left">금액 (원화)</td><td style="text-align:left"><code>INT</code></td><td style="text-align:left">소수점이 없고, 약 21억 원까지 저장된다. 소수점이 필요하면 <code>DECIMAL</code>을 쓴다</td></tr><tr><td style="text-align:left">연락처</td><td style="text-align:left"><code>VARCHAR(20)</code></td><td style="text-align:left">숫자 타입으로 저장하면 맨 앞의 0이 사라진다</td></tr><tr><td style="text-align:left">우편번호</td><td style="text-align:left"><code>CHAR(5)</code></td><td style="text-align:left">항상 5자리이고 0으로 시작할 수 있다</td></tr><tr><td style="text-align:left">비밀번호</td><td style="text-align:left"><code>VARCHAR(255)</code></td><td style="text-align:left">원문이 아니라 해시 값(되돌릴 수 없게 바꾼 글자)을 저장한다</td></tr><tr><td style="text-align:left">상품설명</td><td style="text-align:left"><code>TEXT</code></td><td style="text-align:left">길이를 예측하기 어렵다</td></tr></tbody></table></div>
+<aside class="warn"><p><span>■ 주의</span> <b>금액에 FLOAT, DOUBLE을 쓰지 않는다</b></p>소수를 근삿값으로 저장하므로 계산 오차가 생길 수 있습니다.</aside>
+<p class="keep">상태 컬럼은 들어갈 값을 미리 정해 둡니다. <code>member.status</code>처럼 점이 있으면 <b>테이블.컬럼</b>이라는 뜻입니다. <code>member</code> 테이블의 <code>status</code> 컬럼입니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">컬럼</th><th style="text-align:left">값</th></tr></thead><tbody><tr><td style="text-align:left"><code>member.status</code></td><td style="text-align:left"><code>ACTIVE</code>(활동), <code>WITHDRAWN</code>(탈퇴)</td></tr><tr><td style="text-align:left"><code>product.status</code></td><td style="text-align:left"><code>ON_SALE</code>(판매 중), <code>SOLD_OUT</code>(품절), <code>HIDDEN</code>(숨김)</td></tr><tr><td style="text-align:left"><code>orders.status</code></td><td style="text-align:left"><code>PENDING</code>(결제 대기), <code>PAID</code>(결제 완료), <code>SHIPPED</code>(배송 중), <code>DELIVERED</code>(배송 완료), <code>CANCELED</code>(취소)</td></tr><tr><td style="text-align:left"><code>payment.status</code></td><td style="text-align:left"><code>READY</code>(대기), <code>PAID</code>(완료), <code>CANCELED</code>(취소)</td></tr><tr><td style="text-align:left"><code>delivery.status</code></td><td style="text-align:left"><code>READY</code>(준비), <code>SHIPPED</code>(배송 중), <code>DELIVERED</code>(완료)</td></tr></tbody></table></div>
+<h2 id="s5">5-4. 실습 - 데이터 타입 고르기</h2>
+<p class="keep">부록 D의 테이블 정의서를 보기 전에 리뷰 테이블의 타입과 NULL 허용 여부를 정해 보세요. <b>NULL</b>은 "값이 없음"입니다. 비워 두어도 되는 항목이면 Y, 꼭 있어야 하면 N이라고 적습니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">속성</th><th style="text-align:left">데이터 타입</th><th style="text-align:center">NULL 허용</th><th style="text-align:left">그렇게 정한 이유</th></tr></thead><tbody><tr class=blank><td style="text-align:left">리뷰번호</td><td style="text-align:left"></td><td style="text-align:center"></td><td style="text-align:left"></td></tr><tr class=blank><td style="text-align:left">별점 (1~5)</td><td style="text-align:left"></td><td style="text-align:center"></td><td style="text-align:left"></td></tr><tr class=blank><td style="text-align:left">리뷰내용</td><td style="text-align:left"></td><td style="text-align:center"></td><td style="text-align:left"></td></tr><tr class=blank><td style="text-align:left">작성일시</td><td style="text-align:left"></td><td style="text-align:center"></td><td style="text-align:left"></td></tr></tbody></table></div>
+<h2 id="s6">5-5. 제약조건으로 규칙 지키기</h2>
+<p class="keep">프로그램에 버그가 있어도 잘못된 데이터가 들어오지 않도록 데이터베이스가 마지막으로 막아 줍니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">제약조건</th><th style="text-align:left">뜻</th></tr></thead><tbody><tr><td style="text-align:left"><code>NOT NULL</code></td><td style="text-align:left">반드시 값이 있어야 한다. NULL은 0이나 빈 글자가 아니라 "값이 없음"이다</td></tr><tr><td style="text-align:left"><code>UNIQUE</code></td><td style="text-align:left">같은 값이 두 번 들어올 수 없다</td></tr><tr><td style="text-align:left"><code>PRIMARY KEY</code></td><td style="text-align:left"><code>NOT NULL</code>과 <code>UNIQUE</code>를 합친 것. 테이블에 하나만 둔다</td></tr><tr><td style="text-align:left"><code>FOREIGN KEY</code></td><td style="text-align:left">부모 테이블에 실제로 있는 값만 넣을 수 있다</td></tr><tr><td style="text-align:left"><code>CHECK</code></td><td style="text-align:left">조건에 맞는 값만 넣을 수 있다</td></tr><tr><td style="text-align:left"><code>DEFAULT</code></td><td style="text-align:left">값을 넣지 않으면 정해 둔 값이 들어간다</td></tr></tbody></table></div>
+<p class="keep">이제 요구사항을 제약조건으로 옮깁니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:center">요구사항</th><th style="text-align:left">제약조건</th></tr></thead><tbody><tr><td style="text-align:center">R01</td><td style="text-align:left"><code>member.email</code>에 <code>UNIQUE</code></td></tr><tr><td style="text-align:center">R08, R09</td><td style="text-align:left"><code>payment.order_id</code>, <code>delivery.order_id</code>에 <code>UNIQUE</code></td></tr><tr><td style="text-align:center">R10</td><td style="text-align:left"><code>review (order_id, product_id)</code>에 <code>FOREIGN KEY</code>와 <code>UNIQUE</code></td></tr><tr><td style="text-align:center">R11</td><td style="text-align:left"><code>CHECK (stock_qty &gt;= 0)</code>, <code>CHECK (rating BETWEEN 1 AND 5)</code></td></tr></tbody></table></div>
+<aside class="note"><p><span>■ 참고</span> <b>제약조건으로 막기 어려운 규칙</b></p>"주문에는 상품이 1종 이상 있어야 한다", "총주문금액은 주문상품의 합계와 같아야 한다"는 프로그램에서 확인해야 합니다.</aside>
+<h3>부모를 지우면 자식은 어떻게 될까</h3>
+<p class="keep">주문이 있는 회원을 지우려고 하면 어떻게 해야 할까요? 외래키를 만들 때 정합니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">방식</th><th style="text-align:left">동작</th><th style="text-align:left">쇼핑몰에서</th></tr></thead><tbody><tr><td style="text-align:left">기본값 (막기)</td><td style="text-align:left">자식이 있으면 부모를 지울 수 없다</td><td style="text-align:left">회원 - 주문. 거래 기록은 남아야 한다</td></tr><tr><td style="text-align:left"><code>ON DELETE CASCADE</code></td><td style="text-align:left">부모를 지우면 자식도 함께 지운다</td><td style="text-align:left">회원 - 장바구니상품. 주인이 없으면 필요 없다</td></tr></tbody></table></div>
+<p>그래서 탈퇴한 회원은 행을 지우지 않고 <code>member.status</code>를 <code>WITHDRAWN</code>으로 바꿉니다.</p>
+<h2 id="s7">5-6. 반정규화</h2>
+<p class="keep">주문 목록을 보여줄 때마다 주문상품을 모두 더하면 조회할 일이 많아집니다. 그래서 <code>orders</code>에 <code>total_amount</code>를 추가했습니다. 계산할 수 있는 값을 일부러 저장한 것입니다.</p>
+<ul>
+<li><b>얻는 것:</b> 주문 목록을 간단하고 빠르게 조회한다.</li>
+<li><b>치르는 비용:</b> 주문상품이 바뀌면 총금액도 함께 고쳐야 한다.</li>
+</ul>
+<aside class="key"><p><span>■ 핵심 포인트</span> <b>반정규화는 마지막에</b></p>정규화를 끝낸 뒤, 조회 부담이라는 이유가 분명할 때만 합니다.</aside>
+<h2 id="s8">5-7. 인덱스</h2>
+<p class="keep">인덱스는 책의 찾아보기와 같습니다. 조회는 빨라지지만, 저장 공간이 늘고 등록과 수정은 느려집니다. 자주 쓰는 조회 조건에만 만듭니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">자주 하는 조회</th><th style="text-align:left">인덱스</th></tr></thead><tbody><tr><td style="text-align:left">카테고리별 판매 중인 상품을 최신순으로</td><td style="text-align:left"><code>product (category_id, status, created_at)</code></td></tr><tr><td style="text-align:left">내 주문 목록을 최신순으로</td><td style="text-align:left"><code>orders (member_id, ordered_at)</code></td></tr></tbody></table></div>
+<p>MySQL(InnoDB)은 PK와 UNIQUE에 인덱스를 만들고, FK에도 쓸 만한 인덱스가 없으면 자동으로 만듭니다.</p>
+<h2 id="s9">5-8. 물리 ERD 완성</h2>
+<p>컬럼별 타입, 기본값, 제약조건은 부록 D의 테이블 정의서에 정리되어 있습니다.</p>
+<div style="page:ww"><figure><a href="../images/16-physical-erd.png" target="_blank"><img src="../images/16-physical-erd.png" alt="물리 ERD - 쇼핑몰 (MySQL 8)" loading="lazy"></a><figcaption>물리 ERD - 쇼핑몰 (MySQL 8)</figcaption></figure></div>
+<h2 id="s10">정리</h2>
+<ul>
+<li>엔터티는 테이블, 속성은 컬럼, 관계는 외래키가 됩니다.</li>
+<li>계산하지 않는 번호(연락처, 우편번호)는 문자 타입으로 저장합니다.</li>
+<li>규칙은 가능한 한 제약조건으로 지킵니다.</li>
+<li>반정규화와 인덱스에는 얻는 것과 비용이 함께 있습니다.</li>
+</ul>
+<h2 id="s11">확인 문제</h2>
+<ol>
+<li>연락처를 <code>INT</code>로 저장하면 어떤 문제가 생기나요?</li>
+<li><code>payment.order_id</code>에서 UNIQUE를 빼면 주문과 결제의 관계는 어떻게 바뀌나요?</li>
+<li>모든 컬럼에 인덱스를 만들면 왜 안 되나요?</li>
+</ol>
+<nav class="pager"><a href="ch04.html"><small>← 이전</small>4장 논리 설계 - 키, M:N, 정규화</a><a class="next" href="ch06.html"><small>다음 →</small>6장 ERDCloud로 ERD 그리기</a></nav>
+</article></div>
+<footer>쇼핑몰로 배우는 DB 설계 · 강사 김대철 · <a href="https://github.com/sinaboro/shopping-mall-erd">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>

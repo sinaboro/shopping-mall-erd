@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>7장. 테이블 생성과 검증 - 쇼핑몰로 배우는 DB 설계</title>
+<meta name="description" content="쇼핑몰 하나를 요구사항 분석부터 ERD, 물리 설계, 테이블 생성까지 따라가며 설계하는 입문 교안입니다. 데이터베이스 설계를 처음 배우는 학생이 혼자서도 실습할 수 있습니다.">
+<meta property="og:title" content="7장. 테이블 생성과 검증 - 쇼핑몰로 배우는 DB 설계"><meta property="og:description" content="쇼핑몰 하나를 요구사항 분석부터 ERD, 물리 설계, 테이블 생성까지 따라가며 설계하는 입문 교안입니다. 데이터베이스 설계를 처음 배우는 학생이 혼자서도 실습할 수 있습니다.">
+<meta property="og:image" content="https://sinaboro.github.io/shopping-mall-erd/images/16-physical-erd.png"><meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20width%3D%2724%27%20height%3D%2724%27%20rx%3D%275%27%20fill%3D%27%23d9661a%27/%3E%3Ctext%20x%3D%2712%27%20y%3D%2716%27%20font-size%3D%2710%27%20text-anchor%3D%27middle%27%20fill%3D%27white%27%20font-family%3D%27sans-serif%27%20font-weight%3D%27bold%27%3EDB%3C/text%3E%3C/svg%3E">
+<script>
+if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);}
+</script>
+<style>
+:root{--ink:#1f2328;--sub:#59636e;--line:#e3e6ea;--bg:#f7f8fa;--card:#fff;--navy:#1f2a37;--acc:#d9661a;--acc2:#1f6096;
+--note:#fff7e8;--noteline:#e8890c;--code:#f3f5f7;--out:#fbfbf3;--link:#0969da}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#e6edf3;--sub:#9da7b3;--line:#30363d;--bg:#0f141a;
+--card:#161b22;--navy:#0b1017;--note:#2a2312;--noteline:#c77a12;--code:#1b222b;--out:#1d1f16;--link:#58a6ff;--acc2:#d9661a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 "Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+a{color:var(--link)}img{max-width:100%;height:auto}
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header.top .in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;gap:10px;align-items:center}
+header.top a{color:#fff;text-decoration:none}.logo{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.logo b{color:var(--acc)}
+header.top .sp{flex:1}header.top .btn{font-size:14px;border:1px solid #ffffff55;border-radius:8px;padding:4px 10px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;padding:24px 16px 60px;max-width:1180px;margin:0 auto}
+.side{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 80px);overflow:auto;font-size:14px}
+.side a{display:block;padding:5px 10px;border-radius:6px;color:var(--ink);text-decoration:none;line-height:1.45}
+.side a.on{background:var(--acc);color:#fff;font-weight:700}.side a:hover:not(.on){background:var(--line)}
+.side .pdf{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+article{min-width:0}
+article h1{font-size:28px;line-height:1.35;margin:0 0 20px;padding-bottom:12px;border-bottom:4px solid var(--acc)}
+article h2{font-size:22px;margin:40px 0 12px;padding-left:10px;border-left:5px solid var(--acc2)}
+article h3{font-size:18px;margin:28px 0 8px}
+figure{margin:18px 0;text-align:center}.heroimg img{max-width:760px;width:100%}figure img{border:1px solid var(--line);border-radius:8px;background:#fff}
+figcaption{font-size:13px;color:var(--sub);margin-top:6px}
+.tbl{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left}th,td{padding:7px 10px;border:1px solid var(--line);vertical-align:top}
+blockquote.note{margin:16px 0;padding:10px 16px;background:var(--note);border-left:5px solid var(--noteline);border-radius:6px}
+blockquote.note p{margin:6px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-family:Consolas,"D2Coding",monospace;font-size:.92em}
+p.where{margin:18px 0 -8px;font-size:14px;color:var(--sub)}p.where b{color:#1d5fa8;margin-right:6px}p.where b.cmd{color:#374151}
+.file,.out{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:18px 0 -6px;padding:6px 12px;
+background:var(--navy);color:#dfe6ee;border-radius:8px 8px 0 0;font:13px Consolas,"Malgun Gothic",monospace}
+.out{background:#6b6b4e;color:#fff;width:max-content}
+.file a{color:var(--acc);font-family:inherit;white-space:nowrap}.file span{overflow-wrap:anywhere}
+.file+pre,.out+pre{border-top-left-radius:0;margin-top:6px}.file+pre{border-top-right-radius:0}
+.out+pre{background:var(--out)}
+pre{position:relative;background:var(--code);padding:34px 14px 12px;border-radius:8px;overflow-x:auto;border:1px solid var(--line)}
+pre{line-height:1.55}pre code{display:block;background:none;padding:0;font-size:14px;line-height:1.55}
+pre code.hljs{padding:0!important;background:none!important}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:3px 9px;border-radius:6px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;opacity:.85}.copy:hover{opacity:1}.copy.ok{background:#2da44e;color:#fff;border-color:#2da44e}
+.pager{display:flex;gap:12px;justify-content:space-between;margin-top:48px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{flex:1;padding:12px 14px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);background:var(--card)}
+.pager a small{display:block;color:var(--sub)}.pager .next{text-align:right}
+select.jump{display:none;width:100%;font-size:16px;padding:8px;margin-bottom:12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+@media (max-width:860px){.doc{display:block;padding-top:16px}.side{display:none}select.jump{display:block}article h1{font-size:23px}
+header.top .hide-s{display:none}}
+.hero{background:var(--navy);color:#fff;padding:44px 0 36px}
+.hero h1{font-size:38px;margin:0 0 10px;line-height:1.25}.hero h1 b{color:var(--acc)}
+.hero p{margin:6px 0;color:#c9d4e0;max-width:780px}.hero p strong{color:#fff}.hero .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.cta a{padding:11px 18px;border-radius:10px;text-decoration:none;font-weight:700}
+.cta .main{background:var(--acc);color:#fff}.cta .sub{border:1px solid #ffffff66;color:#fff}
+section{padding:36px 0 8px}section h2{font-size:24px;margin:0 0 6px}section .lead{color:var(--sub);margin:0 0 18px}
+.toc{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.toc a{display:flex;gap:12px;align-items:center;padding:8px;border-radius:10px;text-decoration:none;color:var(--ink);
+background:var(--card);border:1px solid var(--line)}
+.toc a:hover{border-color:var(--acc)}
+.toc img{width:96px;height:58px;object-fit:cover;object-position:left top;border:1px solid var(--line);border-radius:6px;background:#fff;flex:none}
+.toc .noimg{width:96px;height:58px;border-radius:6px;background:var(--code);flex:none}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.dl a{display:block;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;text-decoration:none;color:var(--ink)}
+.dl a:hover{border-color:var(--acc)}.dl b{font-family:Consolas,monospace}.dl small{display:block;color:var(--sub)}
+footer{padding:40px 0 50px;color:var(--sub);font-size:14px;text-align:center}
+@media (max-width:600px){.hero h1{font-size:28px}.toc{grid-template-columns:1fr}}
+
+aside{margin:16px 0;padding:10px 16px;border-left:5px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 11%,var(--card))}
+aside p{margin:0}aside span{color:var(--c);font-weight:700;margin-right:4px}
+.key{--c:#d97f00}.tip{--c:#1e78c8}.warn{--c:#d9363e}.note{--c:#7a8691}.qa{--c:#2e8b57}
+.ex{background:var(--acc2);color:#fff;font-weight:700;font-size:15px;padding:6px 12px;border-radius:8px 8px 0 0;margin:20px 0 0}
+.ex+pre{margin-top:0;border-radius:0 0 8px 8px}
+.pre-tree,.pre-md{white-space:pre-wrap}
+.doc-ex{border:1px solid var(--line);border-left:4px solid var(--acc2);border-radius:0 0 8px 8px;background:var(--card);padding:6px 18px 12px;margin:0 0 22px}
+.doc-ex h3{margin-top:16px}article h4{font-size:16px;color:var(--sub);margin:18px 0 6px}
+td.lb{background:var(--code);font-weight:700}tr.blank td{height:40px}
+.draw{display:grid;place-items:center;height:180px;margin:14px 0;border:2px dashed var(--line);border-radius:8px;color:var(--sub);font-size:14px}
+.draw::after{content:"종이나 그림 도구에 그려 보세요"}
+li.chk{list-style:none;margin-left:-20px}figure svg{background:#fff;border:1px solid var(--line);border-radius:8px;height:auto}
+article h2[id],article h3[id]{scroll-margin-top:70px}.book{margin-top:28px}
+.toc .noimg{display:grid;place-items:center;color:var(--sub);font-size:14px;font-weight:700}
+.side b{display:block;padding:0 10px 6px;color:var(--sub);font-size:13px}
+</style></head><body>
+<header class="top"><div class="in">
+<a class="logo" href="../index.html"><b>쇼핑몰</b> DB 설계</a><span class="sp"></span>
+<a class="btn hide-s" href="../guide/ch00.html">처음부터</a>
+<a class="btn" href="../index.html#chapters">목차</a>
+<a class="btn" href="../%EC%87%BC%ED%95%91%EB%AA%B0_DB%EC%84%A4%EA%B3%84_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">PDF</a>
+<a class="btn" href="https://github.com/sinaboro/shopping-mall-erd" target="_blank">GitHub</a>
+</div></header>
+<div class="doc">
+<nav class="side"><a href="ch00.html">0장 과정 안내와 실습 준비</a><a href="ch01.html">1장 요구사항 분석</a><a href="ch02.html">2장 ERD 읽는 법</a><a href="ch03.html">3장 개념 설계 - 엔터티와 관계 찾기</a><a href="ch04.html">4장 논리 설계 - 키, M:N, 정규화</a><a href="ch05.html">5장 물리 설계 - 타입, 제약조건, 인덱스</a><a href="ch06.html">6장 ERDCloud로 ERD 그리기</a><a href="ch07.html" class=on>7장 테이블 생성과 검증</a><a href="ch08.html">8장 종합 실습 - 쇼핑몰 확장하기</a><a href="appA.html">부록 A 오류 해결</a><a href="appB.html">부록 B 용어 풀이</a><a href="appC.html">부록 C 확인 문제와 실습 풀이</a><a href="appD.html">부록 D 테이블 정의서</a><a href="appE.html">부록 E 전체 SQL</a><div class="pdf"><a href="../%EC%87%BC%ED%95%91%EB%AA%B0_DB%EC%84%A4%EA%B3%84_%ED%95%99%EC%8A%B5%EA%B5%90%EC%95%88.pdf" target="_blank">📕 PDF 교안 (인쇄용)</a></div></nav>
+<article>
+<select class="jump" onchange="location.href=this.value" aria-label="장 이동"><option value="ch00.html">0장 과정 안내와 실습 준비</option><option value="ch01.html">1장 요구사항 분석</option><option value="ch02.html">2장 ERD 읽는 법</option><option value="ch03.html">3장 개념 설계 - 엔터티와 관계 찾기</option><option value="ch04.html">4장 논리 설계 - 키, M:N, 정규화</option><option value="ch05.html">5장 물리 설계 - 타입, 제약조건, 인덱스</option><option value="ch06.html">6장 ERDCloud로 ERD 그리기</option><option value="ch07.html" selected>7장 테이블 생성과 검증</option><option value="ch08.html">8장 종합 실습 - 쇼핑몰 확장하기</option><option value="appA.html">부록 A 오류 해결</option><option value="appB.html">부록 B 용어 풀이</option><option value="appC.html">부록 C 확인 문제와 실습 풀이</option><option value="appD.html">부록 D 테이블 정의서</option><option value="appE.html">부록 E 전체 SQL</option></select>
+<h1>7장. 테이블 생성과 검증</h1>
+<h2 id="s1">학습 목표</h2>
+<ul>
+<li>ERD를 보고 <code>CREATE TABLE</code> 문을 직접 쓸 수 있습니다.</li>
+<li>준비된 SQL 파일로 쇼핑몰 데이터베이스를 만들 수 있습니다.</li>
+<li>설계가 요구사항을 지키는지 조회와 오류로 확인할 수 있습니다.</li>
+</ul>
+<h2 id="s2">7-1. Workbench 화면 익히기</h2>
+<figure><a href="../images/20-workbench-screen.png" target="_blank"><img src="../images/20-workbench-screen.png" alt="MySQL Workbench 화면 구성" loading="lazy"></a><figcaption>MySQL Workbench 화면 구성</figcaption></figure>
+<div class="tbl"><table><thead><tr><th style="text-align:left">하고 싶은 일</th><th style="text-align:left">방법</th></tr></thead><tbody><tr><td style="text-align:left">빈 편집 창 새로 열기</td><td style="text-align:left"><b>File → New Query Tab</b></td></tr><tr><td style="text-align:left">SQL 파일 열기</td><td style="text-align:left"><b>File → Open SQL Script</b></td></tr><tr><td style="text-align:left"><b>한 문장만</b> 실행</td><td style="text-align:left">문장 안을 클릭하고 <code>Ctrl + Enter</code></td></tr><tr><td style="text-align:left"><b>여러 문장</b> 실행</td><td style="text-align:left">실행할 문장들을 마우스로 끌어 선택하고 번개 버튼 클릭</td></tr><tr><td style="text-align:left"><b>창 전체</b> 실행</td><td style="text-align:left">아무것도 선택하지 않고 번개 버튼 클릭</td></tr><tr><td style="text-align:left">만든 테이블 보기</td><td style="text-align:left">왼쪽 <b>SCHEMAS</b> 옆의 새로고침 버튼 클릭. SCHEMAS가 안 보이면 왼쪽 목록 아래의 <b>Schemas</b> 탭을 누른다</td></tr></tbody></table></div>
+<aside class="warn"><p><span>■ 주의</span> <b>번개 버튼은 창에 있는 문장을 전부 다시 실행한다</b></p>가장 많이 하는 실수입니다. 앞에서 이미 실행한 <code>CREATE</code> 문장이 창에 남아 있으면 한 번 더 실행되어 "이미 있다"는 <code>1007</code>이나 <code>1050</code> 오류가 납니다. 망가진 것이 아닙니다. 새로 쓴 문장만 실행하면 됩니다.</aside>
+<h3>성공했는지 확인하는 법</h3>
+<p class="keep">실행한 뒤에는 항상 맨 아래 <b>Action Output</b>의 마지막 줄을 봅니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">표시</th><th style="text-align:left">뜻</th></tr></thead><tbody><tr><td style="text-align:left">초록색</td><td style="text-align:left">성공. <code>CREATE</code>나 <code>INSERT</code>는 결과 표가 나오지 않는 것이 정상이다</td></tr><tr><td style="text-align:left">빨간색</td><td style="text-align:left">실패. <code>Error Code: 1452</code> 같은 번호를 부록 A에서 찾는다</td></tr></tbody></table></div>
+<p>교안에는 오류가 <code>ERROR 1452 (23000)</code>으로 적혀 있고 Workbench에는 <code>Error Code: 1452</code>로 나옵니다. <b>번호가 같으면 같은 오류</b>입니다.</p>
+<h2 id="s3">7-2. 따라 하기 1 - 테이블 두 개 직접 만들기</h2>
+<p class="keep">핵심 두 테이블을 직접 입력해 봅니다. 연습용 데이터베이스 <code>shop_practice</code>를 사용합니다.</p>
+<ol>
+<li><b>File → New Query Tab</b>으로 빈 편집 창을 엽니다.</li>
+<li>예제 7-1을 입력합니다. <code>--</code> 뒤의 초록색 글은 설명이므로 쓰지 않아도 됩니다.</li>
+<li>첫 문장부터 한 문장씩 클릭하고 <code>Ctrl + Enter</code>를 누릅니다. 예제 7-1은 문장이 세 개이므로 <b>세 번</b> 실행합니다.</li>
+<li>같은 창의 아래쪽에 예제 7-2, 7-3을 이어서 쓰고, <b>새로 쓴 문장만</b> 실행합니다.</li>
+</ol>
+<p class="keep">잘 되지 않으면 <code>sql/00_first_practice.sql</code>과 비교해 보세요. 이 파일은 비교용입니다. 직접 입력해서 성공했다면 실행하지 않습니다. 다시 처음부터 하고 싶으면 부록 A-2를 봅니다.</p>
+<div class="ex">예제 7-1 · 데이터베이스와 회원 테이블 만들기</div>
+<pre><code class="language-sql">CREATE DATABASE shop_practice DEFAULT CHARACTER SET utf8mb4;
+USE shop_practice;
+
+CREATE TABLE member (
+  member_id BIGINT       NOT NULL AUTO_INCREMENT,  -- 자동 번호
+  email     VARCHAR(100) NOT NULL,
+  name      VARCHAR(50)  NOT NULL,
+  PRIMARY KEY (member_id),
+  UNIQUE (email)                                   -- 중복 불가 (R01)
+);</code></pre>
+<div class="ex">예제 7-2 · 주문 테이블 만들기 - 마지막 줄의 FK가 ERD의 관계선이다</div>
+<pre><code class="language-sql">CREATE TABLE orders (
+  order_id   BIGINT   NOT NULL AUTO_INCREMENT,
+  member_id  BIGINT   NOT NULL,
+  ordered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (order_id),
+  FOREIGN KEY (member_id) REFERENCES member (member_id)
+);</code></pre>
+<div class="ex">예제 7-3 · 데이터를 넣고 조회하기</div>
+<pre><code class="language-sql">INSERT INTO member (email, name) VALUES ('test@example.com', '홍길동');
+INSERT INTO orders (member_id) VALUES (1), (1);
+
+SELECT m.name, o.order_id
+FROM member m
+JOIN orders o ON o.member_id = m.member_id
+ORDER BY o.order_id;</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">+-----------+----------+
+| name      | order_id |
++-----------+----------+
+| 홍길동    |        1 |
+| 홍길동    |        2 |
++-----------+----------+</code></pre>
+<p>회원 1명에게 주문 2건이 연결됩니다. ERD에서 정한 1:N 관계가 그대로 나타납니다.</p>
+<h3>코드 한 줄씩 읽기</h3>
+<div class="tbl"><table><thead><tr><th style="text-align:left">코드</th><th style="text-align:left">뜻</th></tr></thead><tbody><tr><td style="text-align:left"><code>USE shop_practice</code></td><td style="text-align:left">지금부터 이 데이터베이스에서 작업한다. 편집 창을 새로 열면 다시 실행한다</td></tr><tr><td style="text-align:left"><code>BIGINT NOT NULL AUTO_INCREMENT</code></td><td style="text-align:left">큰 정수이고 비울 수 없으며, 넣지 않으면 다음 번호가 자동으로 들어간다</td></tr><tr><td style="text-align:left"><code>PRIMARY KEY (member_id)</code></td><td style="text-align:left">이 컬럼이 기본키다</td></tr><tr><td style="text-align:left"><code>FOREIGN KEY (member_id) REFERENCES member (member_id)</code></td><td style="text-align:left">이 값은 <code>member</code> 테이블에 있는 번호여야 한다</td></tr><tr><td style="text-align:left"><code>JOIN orders o ON o.member_id = m.member_id</code></td><td style="text-align:left">회원번호가 같은 행끼리 옆으로 이어 붙인다. <code>o</code>, <code>m</code>은 줄여 부르는 이름이다</td></tr></tbody></table></div>
+<h2 id="s4">7-3. 따라 하기 2 - 쇼핑몰 전체 만들기</h2>
+<p class="keep">아래 파일을 <b>순서대로</b> 열고, 아무것도 선택하지 않은 채 번개 버튼을 눌러 전체를 실행합니다. 파일마다 <b>한 번만</b> 실행합니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:center">순서</th><th style="text-align:left">파일</th><th style="text-align:left">하는 일</th><th style="text-align:left">확인 방법</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:left"><code>01_schema.sql</code></td><td style="text-align:left"><code>shop</code> 데이터베이스와 테이블 생성</td><td style="text-align:left">SCHEMAS의 <code>shop</code>에 테이블 10개</td></tr><tr><td style="text-align:center">2</td><td style="text-align:left"><code>02_sample_data.sql</code></td><td style="text-align:left">연습용 가상 데이터 입력</td><td style="text-align:left">오류 없이 완료</td></tr></tbody></table></div>
+<p class="keep">주문상품 테이블을 보면 지금까지의 설계가 어떻게 코드가 되는지 알 수 있습니다. 아래는 읽어 보기만 합니다.</p>
+<pre><code class="language-sql">CREATE TABLE order_item (
+  order_id       BIGINT       NOT NULL,
+  product_id     BIGINT       NOT NULL,
+  product_name   VARCHAR(200) NOT NULL,        -- 주문 당시 상품명 (R06)
+  unit_price     INT          NOT NULL,        -- 주문 당시 단가 (R06)
+  quantity       INT          NOT NULL,
+  PRIMARY KEY (order_id, product_id),          -- 식별 관계
+  FOREIGN KEY (order_id)   REFERENCES orders (order_id),
+  FOREIGN KEY (product_id) REFERENCES product (product_id),
+  CHECK (quantity &gt; 0)
+);</code></pre>
+<aside class="key"><p><span>■ 핵심 포인트</span> <b>부모 테이블을 먼저 만든다</b></p><code>orders</code>가 없으면 <code>order_item</code>의 FK가 참조할 대상이 없어 오류가 납니다.</aside>
+<h2 id="s5">7-4. 요구사항대로 조회되는지 확인하기</h2>
+<p class="keep">입력한 데이터는 FK를 따라 이렇게 연결됩니다.</p>
+<figure><a href="../images/19-row-linkage.png" target="_blank"><img src="../images/19-row-linkage.png" alt="데이터가 연결되는 모습" loading="lazy"></a><figcaption>데이터가 연결되는 모습</figcaption></figure>
+<h3>SELECT 문 읽는 법</h3>
+<p class="keep">조회 문장은 길어도 부품은 몇 개뿐입니다. 컴퓨터는 아래 순서로 처리한다고 생각하면 읽기 쉽습니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:center">순서</th><th style="text-align:left">부품</th><th style="text-align:left">하는 일</th><th style="text-align:left">말로 바꾸면</th></tr></thead><tbody><tr><td style="text-align:center">1</td><td style="text-align:left"><code>FROM</code>, <code>JOIN</code></td><td style="text-align:left">테이블을 정하고 이어 붙인다</td><td style="text-align:left">어디에서?</td></tr><tr><td style="text-align:center">2</td><td style="text-align:left"><code>WHERE</code></td><td style="text-align:left">조건에 맞는 행만 남긴다</td><td style="text-align:left">어떤 행만?</td></tr><tr><td style="text-align:center">3</td><td style="text-align:left"><code>GROUP BY</code></td><td style="text-align:left">같은 값끼리 묶는다</td><td style="text-align:left">무엇별로?</td></tr><tr><td style="text-align:center">4</td><td style="text-align:left"><code>HAVING</code></td><td style="text-align:left">묶은 결과에서 조건에 맞는 것만 남긴다</td><td style="text-align:left">어떤 묶음만?</td></tr><tr><td style="text-align:center">5</td><td style="text-align:left"><code>SELECT</code></td><td style="text-align:left">보여 줄 열을 고른다</td><td style="text-align:left">무엇을?</td></tr><tr><td style="text-align:center">6</td><td style="text-align:left"><code>ORDER BY</code></td><td style="text-align:left">순서를 정한다. <code>DESC</code>는 큰 것부터</td><td style="text-align:left">어떤 순서로?</td></tr></tbody></table></div>
+<h3 class=pg>쿼리 실행하기</h3>
+<p class="keep"><code>03_check_queries.sql</code>을 엽니다. 맨 위의 <code>USE shop;</code>을 먼저 실행하고, 나머지를 한 문장씩 <code>Ctrl + Enter</code>로 실행합니다. 결과는 편집 창 아래에 표로 나옵니다.</p>
+<div class="ex">예제 7-4 · 김하나 회원의 주문 내역 (R05, R06)</div>
+<pre><code class="language-sql">SELECT o.order_id, o.ordered_at, oi.product_name, oi.unit_price, oi.quantity
+FROM orders o
+JOIN order_item oi ON oi.order_id = o.order_id
+WHERE o.member_id = 1
+ORDER BY o.ordered_at DESC, oi.product_id;</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">+----------+---------------------+------------------+------------+----------+
+| order_id | ordered_at          | product_name     | unit_price | quantity |
++----------+---------------------+------------------+------------+----------+
+|        3 | 2026-03-05 09:30:00 | 후드 집업        |      59000 |        1 |
+|        1 | 2026-03-01 10:00:00 | 기본 티셔츠      |      19000 |        2 |
+|        1 | 2026-03-01 10:00:00 | 청바지           |      49000 |        1 |
++----------+---------------------+------------------+------------+----------+</code></pre>
+<p class="keep">말로 바꾸면 이렇습니다. "주문과 주문상품을 주문번호로 잇고, 1번 회원의 것만 남겨서, 최근 주문부터 보여 준다." 주문 1번에 상품이 2개라서 주문번호 1이 두 줄 나옵니다.</p>
+<div class="ex">예제 7-5 · 아직 결제하지 않은 주문 (R08)</div>
+<pre><code class="language-sql">SELECT o.order_id, o.status
+FROM orders o
+LEFT JOIN payment p ON p.order_id = o.order_id
+WHERE p.payment_id IS NULL;</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">+----------+---------+
+| order_id | status  |
++----------+---------+
+|        3 | PENDING |
++----------+---------+</code></pre>
+<p><code>JOIN</code>은 양쪽에 짝이 있는 행만 보여 주고, <code>LEFT JOIN</code>은 왼쪽 행을 모두 보여 주되 짝이 없으면 오른쪽을 NULL로 채웁니다. 그래서 <code>payment_id IS NULL</code>인 행이 결제하지 않은 주문입니다.</p>
+<h3 class=pg>묶어서 계산하기 - Q3, Q4</h3>
+<p>나머지 두 쿼리는 여러 행을 묶어 계산합니다. 묶은 행에는 계산 함수를 씁니다. <code>COUNT(*)</code>는 행의 수, <code>SUM</code>은 합계, <code>AVG</code>는 평균입니다. <code>AS</code>는 결과 열에 이름을 붙입니다.</p>
+<p class=keep><b>Q3 · 상품별 리뷰 평점 (R10)</b></p>
+<pre><code class="language-sql">SELECT p.name, AVG(r.rating) AS avg_rating, COUNT(*) AS review_count
+FROM review r
+JOIN product p ON p.product_id = r.product_id
+GROUP BY p.product_id, p.name;</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">+------------------+------------+--------------+
+| name             | avg_rating | review_count |
++------------------+------------+--------------+
+| 기본 티셔츠      |     5.0000 |            1 |
++------------------+------------+--------------+</code></pre>
+<p>리뷰에 상품 이름을 이어 붙이고, <b>상품별로</b> 묶어서 별점 평균과 리뷰 수를 셉니다.</p>
+<p class=keep><b>Q4 · 총주문금액이 상품 합계와 다른 주문 찾기</b></p>
+<pre><code class="language-sql">SELECT o.order_id, o.total_amount, SUM(oi.unit_price * oi.quantity) AS item_sum
+FROM orders o
+JOIN order_item oi ON oi.order_id = o.order_id
+GROUP BY o.order_id, o.total_amount
+HAVING o.total_amount &lt;&gt; SUM(oi.unit_price * oi.quantity);</code></pre>
+<p>주문별로 "단가 × 수량"을 더하고, 저장해 둔 총주문금액과 <b>다른</b>(<code>&lt;&gt;</code>) 주문만 남깁니다. 결과가 <b>0행</b>(제목만 있고 내용이 빈 표)이면 모든 금액이 맞는 것입니다. 오류가 아닙니다. <code>WHERE</code>는 묶기 전의 행을, <code>HAVING</code>은 묶은 뒤의 결과를 거릅니다.</p>
+<h2 id="s6">7-5. 실습 - 가격을 바꿔도 과거 주문은 그대로일까?</h2>
+<p class="keep">R06이 지켜지는지 직접 확인합니다. 1번 상품인 기본 티셔츠의 가격은 지금 19000원입니다. 25000원으로 올리면 과거 주문의 단가는 어떻게 될까요? 아래 표에 예상을 먼저 적은 뒤, 7-4에서 쓰던 창에 이어서 쓰고 한 문장씩 실행하세요.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:left">구분</th><th style="text-align:left">현재가격</th><th style="text-align:left">주문당시단가</th></tr></thead><tbody><tr class=blank><td style="text-align:left">내 예상</td><td style="text-align:left"></td><td style="text-align:left"></td></tr><tr class=blank><td style="text-align:left">실제 결과</td><td style="text-align:left"></td><td style="text-align:left"></td></tr></tbody></table></div>
+<div class="ex">예제 7-6 · 상품 가격을 올리고 과거 주문과 비교하기</div>
+<pre><code class="language-sql">UPDATE product SET price = 25000 WHERE product_id = 1;
+
+SELECT p.price AS 현재가격, oi.unit_price AS 주문당시단가
+FROM order_item oi
+JOIN product p ON p.product_id = oi.product_id
+WHERE oi.order_id = 1 AND oi.product_id = 1;</code></pre>
+<h2 id="s7">7-6. 잘못된 데이터를 막는지 확인하기</h2>
+<p class="keep"><code>04_constraint_test.sql</code>을 엽니다. 맨 위의 <code>USE shop;</code>을 실행한 뒤 E1부터 E5까지 <b>한 문장씩</b> <code>Ctrl + Enter</code>로 실행합니다. E1~E5는 모두 <b>빨간 표시가 나와야 정상</b>입니다. 잘못된 데이터를 데이터베이스가 막아 냈다는 뜻입니다. 번개 버튼을 쓰면 첫 오류에서 멈추므로 쓰지 않습니다.</p>
+<div class="ex">예제 7-7 · 없는 회원의 주문 넣기 (오류가 나야 정상)</div>
+<pre><code class="language-sql">INSERT INTO orders (member_id, total_amount, recipient_name, phone, zipcode, address1)
+VALUES (999, 0, 'X', 'X', '00000', 'X');</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails
+(`shop`.`orders`, CONSTRAINT `fk_orders_member` FOREIGN KEY (`member_id`)
+REFERENCES `member` (`member_id`))</code></pre>
+<div class="tbl"><table><thead><tr><th style="text-align:center">문장</th><th style="text-align:left">시도한 일</th><th style="text-align:center">나와야 하는 오류</th><th style="text-align:left">막아 준 제약조건</th></tr></thead><tbody><tr><td style="text-align:center">E1</td><td style="text-align:left">같은 이메일로 가입</td><td style="text-align:center">1062</td><td style="text-align:left">UNIQUE</td></tr><tr><td style="text-align:center">E2</td><td style="text-align:left">없는 회원의 주문</td><td style="text-align:center">1452</td><td style="text-align:left">FOREIGN KEY</td></tr><tr><td style="text-align:center">E3</td><td style="text-align:left">재고를 음수로 변경</td><td style="text-align:center">3819</td><td style="text-align:left">CHECK</td></tr><tr><td style="text-align:center">E4</td><td style="text-align:left">구매하지 않은 상품에 리뷰</td><td style="text-align:center">1452</td><td style="text-align:left">복합 FOREIGN KEY</td></tr><tr><td style="text-align:center">E5</td><td style="text-align:left">같은 주문상품에 리뷰 두 번</td><td style="text-align:center">1062</td><td style="text-align:left">UNIQUE</td></tr></tbody></table></div>
+<h2 id="s8">7-7. 요구사항과 대조하기</h2>
+<p class="keep">마지막으로 1장의 요구사항이 빠짐없이 반영되었는지 확인합니다.</p>
+<div class="tbl"><table><thead><tr><th style="text-align:center">요구사항</th><th style="text-align:left">반영한 곳</th></tr></thead><tbody><tr><td style="text-align:center">R01</td><td style="text-align:left"><code>member</code>, <code>email</code> UNIQUE</td></tr><tr><td style="text-align:center">R02</td><td style="text-align:left"><code>address.member_id</code></td></tr><tr><td style="text-align:center">R03</td><td style="text-align:left"><code>product.category_id</code>, <code>category.parent_id</code></td></tr><tr><td style="text-align:center">R04</td><td style="text-align:left"><code>cart_item</code></td></tr><tr><td style="text-align:center">R05</td><td style="text-align:left"><code>orders</code>, <code>order_item</code></td></tr><tr><td style="text-align:center">R06</td><td style="text-align:left"><code>order_item.product_name</code>, <code>order_item.unit_price</code></td></tr><tr><td style="text-align:center">R07</td><td style="text-align:left"><code>orders</code>의 수령인과 주소 컬럼</td></tr><tr><td style="text-align:center">R08</td><td style="text-align:left"><code>payment.order_id</code> UNIQUE</td></tr><tr><td style="text-align:center">R09</td><td style="text-align:left"><code>delivery.order_id</code> UNIQUE</td></tr><tr><td style="text-align:center">R10</td><td style="text-align:left"><code>review</code>의 복합 FK와 UNIQUE</td></tr><tr><td style="text-align:center">R11</td><td style="text-align:left"><code>stock_qty</code>, <code>rating</code> CHECK</td></tr></tbody></table></div>
+<p class=keep><b>설계 점검표</b></p>
+<ul class="one">
+<li class=chk>☐ 모든 테이블에 PK가 있다.</li>
+<li class=chk>☐ M:N 관계가 남아 있지 않다.</li>
+<li class=chk>☐ FK와 참조하는 PK의 데이터 타입이 같다.</li>
+<li class=chk>☐ 한 컬럼에 값이 여러 개 들어가지 않는다.</li>
+<li class=chk>☐ NULL을 허용한 컬럼은 이유를 설명할 수 있다.</li>
+<li class=chk>☐ 모든 요구사항이 어느 테이블에 반영되었는지 말할 수 있다.</li>
+</ul>
+<h2 id="s9">7-8. 실습 - 이메일을 기본키로 쓰면?</h2>
+<p>4-1에서 이메일을 기본키로 쓰지 않은 이유를 직접 확인합니다. <code>sql/06_key_experiment.sql</code>을 열고 <b>맨 위부터 차례로</b> 한 문장씩 <code>Ctrl + Enter</code>로 실행하세요. 테이블을 만들고 데이터를 넣는 문장도 건너뛰지 않습니다. 오류가 나는 문장이 하나 있는데, 확인한 뒤 다음 문장으로 넘어가면 됩니다. 연습용 데이터베이스 <code>key_practice</code>를 따로 쓰므로 쇼핑몰 데이터에는 영향이 없습니다.</p>
+<p class="keep"><code>member_a</code>는 <b>이메일</b>이 기본키인 회원 테이블이고, <code>member_b</code>는 <b>회원번호</b>가 기본키인 회원 테이블입니다.</p>
+<div class="ex">예제 7-8 · 이메일이 기본키일 때 이메일 바꾸기 (오류가 나야 정상)</div>
+<pre><code class="language-sql">UPDATE member_a SET email = 'new@example.com' WHERE email = 'old@example.com';</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails
+(`key_practice`.`orders_a`, CONSTRAINT `orders_a_ibfk_1` FOREIGN KEY (`email`)
+REFERENCES `member_a` (`email`))</code></pre>
+<p class="keep">주문이 이메일을 참조하고 있어 바꿀 수 없습니다.</p>
+<div class="ex">예제 7-9 · 회원번호가 기본키일 때 이메일 바꾸기</div>
+<pre><code class="language-sql">UPDATE member_b SET email = 'new@example.com' WHERE member_id = 1;
+
+SELECT o.order_id, m.member_id, m.email
+FROM orders_b o
+JOIN member_b m ON m.member_id = o.member_id;</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">+----------+-----------+-----------------+
+| order_id | member_id | email           |
++----------+-----------+-----------------+
+|        1 |         1 | new@example.com |
++----------+-----------+-----------------+</code></pre>
+<p class="keep">회원 한 행만 고쳤는데 주문은 그대로 연결되어 있습니다. 주문은 바뀌지 않는 회원번호를 가리키기 때문입니다.</p>
+<div class="ex">예제 7-10 · UUID의 저장 크기 비교하기</div>
+<pre><code class="language-sql">SELECT LENGTH(UUID()) AS 글자로저장, LENGTH(UUID_TO_BIN(UUID())) AS 바이너리로저장;</code></pre>
+<div class="out">실행 결과</div><pre><code class="language-text">+-----------------+-----------------------+
+| 글자로저장      | 바이너리로저장        |
++-----------------+-----------------------+
+|              36 |                    16 |
++-----------------+-----------------------+</code></pre>
+<p>UUID를 글자로 저장하면 36바이트, <code>BINARY(16)</code>으로 저장하면 16바이트입니다. <code>BIGINT</code>는 8바이트입니다. 파일의 실험 4는 심화입니다. 숫자 기본키를 그대로 두고 공개용 UUID 컬럼을 추가합니다. 마지막 조회에서 주문번호 1과 긴 공개번호가 한 줄 나오면 성공입니다.</p>
+<aside class="qa"><p><span>■ Q&amp;A</span> <b>자주 묻는 질문</b></p><b>Q. 결과가 교안과 다르게 나옵니다.</b> <code>02_sample_data.sql</code>을 실행한 뒤 데이터를 고치면 결과가 달라집니다. 부록 A의 "처음부터 다시 하기"를 따라 하면 처음 상태로 돌아갑니다.<br><b>Q. 자동 번호가 1, 2, 4처럼 건너뜁니다.</b> 등록에 실패하거나 취소한 번호는 다시 쓰지 않으므로 정상입니다. 기본키는 구별만 하면 되고 빈틈없이 이어질 필요는 없습니다.</aside>
+<h2 id="s10">정리</h2>
+<ul>
+<li>ERD의 엔터티와 관계선은 <code>CREATE TABLE</code>과 <code>FOREIGN KEY</code>가 됩니다.</li>
+<li>부모 테이블과 부모 데이터를 먼저 만듭니다.</li>
+<li>조회 결과와 오류 메시지로 설계가 요구사항을 지키는지 확인합니다.</li>
+</ul>
+<h2 id="s11">확인 문제</h2>
+<ol>
+<li><code>order_item</code> 테이블을 <code>orders</code>보다 먼저 만들면 어떤 오류가 나나요?</li>
+<li>E4가 실패하는 이유를 R10과 연결해 설명해 보세요.</li>
+<li><code>CHECK</code> 제약조건은 어떤 요구사항을 지키는 데 쓰였나요?</li>
+</ol>
+<nav class="pager"><a href="ch06.html"><small>← 이전</small>6장 ERDCloud로 ERD 그리기</a><a class="next" href="ch08.html"><small>다음 →</small>8장 종합 실습 - 쇼핑몰 확장하기</a></nav>
+</article></div>
+<footer>쇼핑몰로 배우는 DB 설계 · 강사 김대철 · <a href="https://github.com/sinaboro/shopping-mall-erd">GitHub</a></footer>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" media="(prefers-color-scheme: light)">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" media="(prefers-color-scheme: dark)">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+document.querySelectorAll('pre code').forEach(function(el){
+  if(window.hljs && !/language-(text|plaintext)/.test(el.className)){ try{ hljs.highlightElement(el); }catch(e){} }
+  var b=document.createElement('button'); b.className='copy'; b.textContent='복사';
+  b.onclick=function(){                       // 코드 상자의 글자를 그대로 클립보드에 복사
+    navigator.clipboard.writeText(el.innerText).then(function(){
+      b.textContent='복사됨'; b.classList.add('ok');
+      setTimeout(function(){ b.textContent='복사'; b.classList.remove('ok'); },1500);
+    });
+  };
+  el.parentNode.appendChild(b);
+});
+</script>
+</body></html>
